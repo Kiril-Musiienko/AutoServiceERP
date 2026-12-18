@@ -1,0 +1,834 @@
+﻿<Window x:Class="AutoServiceERP.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AutoService ERP — Автоматизована система управління СТО та складом автозапчастин"
+        Width="1280" Height="760"
+        MinWidth="1024" MinHeight="640"
+        WindowState="Maximized"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource AppBackgroundBrush}"
+        FontFamily="Segoe UI" FontSize="13"
+        Loaded="Window_Loaded">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ===================================================================== -->
+        <!--  ЛІВА НАВІГАЦІЙНА ПАНЕЛЬ                                               -->
+        <!-- ===================================================================== -->
+        <Border Grid.Row="0" Grid.Column="0" Background="{StaticResource SidebarBrush}">
+            <DockPanel>
+                <!-- Логотип -->
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,26,22,26">
+                    <Border Width="42" Height="42" CornerRadius="10" Background="{StaticResource AccentBrush}">
+                        <TextBlock Text="A" Foreground="White" FontSize="24" FontWeight="Bold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="AutoService" Foreground="White" FontSize="18" FontWeight="Bold"/>
+                        <TextBlock Text="ERP · СТО та склад" Foreground="#A1A1AA" FontSize="11"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Пункти меню -->
+                <StackPanel>
+                    <TextBlock Text="МЕНЮ" Foreground="#52525B" FontSize="11" FontWeight="SemiBold"
+                               Margin="24,0,0,8"/>
+
+                    <RadioButton x:Name="NavOrders" Style="{StaticResource NavButton}" GroupName="Nav"
+                                 Tag="Orders" IsChecked="True" Checked="Nav_Checked">
+                        <TextBlock Text="📋   Замовлення-наряди"/>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavParts" Style="{StaticResource NavButton}" GroupName="Nav"
+                                 Tag="Parts" Checked="Nav_Checked">
+                        <TextBlock Text="📦   Склад запчастин"/>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavClients" Style="{StaticResource NavButton}" GroupName="Nav"
+                                 Tag="Clients" Checked="Nav_Checked">
+                        <TextBlock Text="👥   Клієнти та авто"/>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavStaff" Style="{StaticResource NavButton}" GroupName="Nav"
+                                 Tag="Staff" Checked="Nav_Checked">
+                        <TextBlock Text="🛠   Майстри та послуги"/>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavAlerts" Style="{StaticResource NavButton}" GroupName="Nav"
+                                 Tag="Alerts" Checked="Nav_Checked">
+                        <DockPanel LastChildFill="True">
+                            <Border x:Name="AlertBadge" DockPanel.Dock="Right" Background="{StaticResource DangerBrush}"
+                                    CornerRadius="9" MinWidth="22" Padding="6,1" Visibility="Collapsed"
+                                    VerticalAlignment="Center">
+                                <TextBlock x:Name="AlertBadgeText" Text="0" Foreground="White" FontSize="11"
+                                           FontWeight="Bold" HorizontalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="⚠   Сповіщення складу"/>
+                        </DockPanel>
+                    </RadioButton>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ===================================================================== -->
+        <!--  РОБОЧА ЗОНА                                                           -->
+        <!-- ===================================================================== -->
+        <Grid Grid.Row="0" Grid.Column="1" Margin="24,18,24,14">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Заголовок розділу -->
+            <Grid Grid.Row="0" Margin="0,0,0,16">
+                <StackPanel HorizontalAlignment="Left">
+                    <TextBlock x:Name="PageTitleText" Style="{StaticResource PageTitle}" Text="Замовлення-наряди"/>
+                    <TextBlock x:Name="PageSubtitleText" Style="{StaticResource PageSubtitle}"/>
+                </StackPanel>
+                <TextBlock x:Name="TodayText" HorizontalAlignment="Right" VerticalAlignment="Center"
+                           Foreground="{StaticResource TextSecondaryBrush}"/>
+            </Grid>
+
+            <!-- KPI-картки -->
+            <Grid Grid.Row="1" Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 1. Наряди в роботі -->
+                <Border Grid.Column="0" Style="{StaticResource Card}" Padding="0" Margin="0,0,12,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="5"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Background="{StaticResource AccentLightBrush}" CornerRadius="10,0,0,10"/>
+                        <StackPanel Grid.Column="1" Margin="16,12">
+                            <TextBlock Text="Наряди в роботі" Style="{StaticResource KpiLabel}"/>
+                            <TextBlock x:Name="KpiOrdersValue" Text="0" Style="{StaticResource KpiValue}"/>
+                            <TextBlock x:Name="KpiOrdersSub" Style="{StaticResource KpiSub}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 2. Виручка -->
+                <Border Grid.Column="1" Style="{StaticResource Card}" Padding="0" Margin="0,0,12,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="5"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Background="{StaticResource SuccessBrush}" CornerRadius="10,0,0,10"/>
+                        <StackPanel Grid.Column="1" Margin="16,12">
+                            <TextBlock Text="Виручка (закриті, грн)" Style="{StaticResource KpiLabel}"/>
+                            <TextBlock x:Name="KpiRevenueValue" Text="0" Style="{StaticResource KpiValue}"/>
+                            <TextBlock x:Name="KpiRevenueSub" Style="{StaticResource KpiSub}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 3. Позицій на складі -->
+                <Border Grid.Column="2" Style="{StaticResource Card}" Padding="0" Margin="0,0,12,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="5"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Background="#3F3F46" CornerRadius="10,0,0,10"/>
+                        <StackPanel Grid.Column="1" Margin="16,12">
+                            <TextBlock Text="Позицій на складі" Style="{StaticResource KpiLabel}"/>
+                            <TextBlock x:Name="KpiPartsValue" Text="0" Style="{StaticResource KpiValue}"/>
+                            <TextBlock x:Name="KpiPartsSub" Style="{StaticResource KpiSub}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 4. Критичний дефіцит -->
+                <Border Grid.Column="3" Style="{StaticResource Card}" Padding="0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="5"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="KpiDeficitStripe" Background="{StaticResource SuccessBrush}" CornerRadius="10,0,0,10"/>
+                        <StackPanel Grid.Column="1" Margin="16,12">
+                            <TextBlock Text="Критичний дефіцит" Style="{StaticResource KpiLabel}"/>
+                            <TextBlock x:Name="KpiDeficitValue" Text="0" Style="{StaticResource KpiValue}"/>
+                            <TextBlock x:Name="KpiDeficitSub" Style="{StaticResource KpiSub}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Сторінки розділів -->
+            <Grid Grid.Row="2">
+
+                <!-- ============================================================= -->
+                <!--  1. ЗАМОВЛЕННЯ-НАРЯДИ (Master-Detail)                          -->
+                <!-- ============================================================= -->
+                <Grid x:Name="PageOrders">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" MinHeight="170"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="1.7*" MinHeight="280"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- MASTER -->
+                    <Border Grid.Row="0" Style="{StaticResource Card}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <DockPanel Grid.Row="0" Margin="0,0,0,12" LastChildFill="False">
+                                <Button DockPanel.Dock="Right" Content="+ Новий наряд" Margin="0"
+                                        Style="{StaticResource PrimaryButton}" Click="BtnNewOrder_Click"/>
+                                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                                    <TextBox x:Name="OrdersSearchBox" Width="280" Margin="0,0,10,0"
+                                             Tag="🔍  Пошук: №, клієнт, авто, механік…"
+                                             TextChanged="OrdersSearchBox_TextChanged"/>
+                                    <ComboBox x:Name="OrdersStatusFilter" Width="170" SelectedIndex="0"
+                                              SelectionChanged="OrdersStatusFilter_SelectionChanged">
+                                        <ComboBoxItem Content="Усі статуси"/>
+                                        <ComboBoxItem Content="Новий"/>
+                                        <ComboBoxItem Content="В роботі"/>
+                                        <ComboBoxItem Content="Закрито"/>
+                                    </ComboBox>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <Border Grid.Row="1" Style="{StaticResource GridFrame}">
+                                <DataGrid x:Name="OrdersGrid" SelectionChanged="OrdersGrid_SelectionChanged">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="№" Binding="{Binding OrderNumber}" Width="125"
+                                                            ElementStyle="{StaticResource BoldCell}"/>
+                                        <DataGridTextColumn Header="Дата" Binding="{Binding CreatedAt, StringFormat='dd.MM.yyyy'}" Width="95"/>
+                                        <DataGridTextColumn Header="Авто" Binding="{Binding CarDisplay}" Width="1.3*" MinWidth="150"/>
+                                        <DataGridTextColumn Header="Клієнт" Binding="{Binding ClientName}" Width="1.2*" MinWidth="140"/>
+                                        <DataGridTextColumn Header="Механік" Binding="{Binding MechanicName}" Width="1.1*" MinWidth="130"/>
+                                        <DataGridTemplateColumn Header="Статус" Width="120" SortMemberPath="Status">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Border Style="{StaticResource StatusBadge}">
+                                                        <TextBlock Text="{Binding Status}" FontSize="12"/>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="Роботи, грн" Binding="{Binding LaborTotal, StringFormat=N2}" Width="105"
+                                                            HeaderStyle="{StaticResource NumericColumnHeader}"
+                                                            ElementStyle="{StaticResource NumericCell}"/>
+                                        <DataGridTextColumn Header="Запчастини, грн" Binding="{Binding PartsTotal, StringFormat=N2}" Width="125"
+                                                            HeaderStyle="{StaticResource NumericColumnHeader}"
+                                                            ElementStyle="{StaticResource NumericCell}"/>
+                                        <DataGridTextColumn Header="Разом, грн" Binding="{Binding TotalAmount, StringFormat=N2}" Width="115"
+                                                            HeaderStyle="{StaticResource NumericColumnHeader}">
+                                            <DataGridTextColumn.ElementStyle>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource NumericCell}">
+                                                    <Setter Property="FontWeight" Value="Bold"/>
+                                                </Style>
+                                            </DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <GridSplitter Grid.Row="1" Height="8" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                                  Background="Transparent" Cursor="SizeNS" ResizeBehavior="PreviousAndNext"/>
+
+                    <!-- DETAIL -->
+                    <Border Grid.Row="2" Style="{StaticResource Card}">
+                        <Grid>
+                            <TextBlock x:Name="DetailPlaceholder"
+                                       Text="Оберіть наряд у таблиці вище, щоб побачити деталі, роботи та запчастини"
+                                       Foreground="{StaticResource TextSecondaryBrush}" FontSize="15"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                            <Grid x:Name="DetailRoot" Visibility="Collapsed">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Заголовок наряду -->
+                                <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                                    <StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right">
+                                        <TextBlock Text="Разом до сплати" Style="{StaticResource FieldLabel}" HorizontalAlignment="Right"/>
+                                        <TextBlock Text="{Binding TotalAmount, StringFormat='{}{0:N2} грн'}"
+                                                   FontSize="22" FontWeight="Bold"
+                                                   Foreground="{StaticResource AccentDarkBrush}"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding OrderNumber}" FontSize="20" FontWeight="Bold"
+                                                   VerticalAlignment="Center"/>
+                                        <Border Style="{StaticResource StatusBadge}" Margin="12,0,0,0">
+                                            <TextBlock Text="{Binding Status}" FontSize="12"/>
+                                        </Border>
+                                        <TextBlock Text="{Binding CreatedAtText, StringFormat='Прийнято: {0}'}" Margin="16,0,0,0"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding ClosedAtText, StringFormat='Закрито: {0}'}" Margin="12,0,0,0"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </DockPanel>
+
+                                <!-- Інформаційна панель -->
+                                <Grid Grid.Row="1" Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.2*"/>
+                                        <ColumnDefinition Width="1.2*"/>
+                                        <ColumnDefinition Width="1.2*"/>
+                                        <ColumnDefinition Width="2*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                        <TextBlock Text="Автомобіль" Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock Text="{Binding CarDisplay}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                                   ToolTip="{Binding CarDisplay}"/>
+                                        <TextBlock Text="{Binding VinCode, StringFormat='VIN: {0}'}" FontSize="11"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Margin="0,0,16,0">
+                                        <TextBlock Text="Клієнт" Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock Text="{Binding ClientName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                                   ToolTip="{Binding ClientName}"/>
+                                        <TextBlock Text="{Binding ClientPhone}" FontSize="11"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2" Margin="0,0,16,0">
+                                        <TextBlock Text="Механік та ставка" Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock Text="{Binding MechanicName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                                   ToolTip="{Binding MechanicName}"/>
+                                        <TextBlock Text="{Binding MechanicHourlyRate, StringFormat='{}{0:N2} грн/год'}" FontSize="11"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="3">
+                                        <TextBlock Text="Скарга клієнта" Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock Text="{Binding ClientComplaint}" TextWrapping="Wrap" MaxHeight="40"
+                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding ClientComplaint}"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Дії -->
+                                <WrapPanel Grid.Row="2" Margin="0,0,0,6">
+                                    <Button x:Name="BtnStartOrder" Content="В роботу" Margin="0,0,8,6"
+                                            Style="{StaticResource SecondaryButton}" Click="BtnStartOrder_Click"/>
+                                    <Button x:Name="BtnCloseOrder" Content="Закрити наряд та списати склад" Margin="0,0,8,6"
+                                            Style="{StaticResource SuccessButton}" Click="BtnCloseOrder_Click"/>
+                                    <Button x:Name="BtnExportAct" Content="Експорт акту в Excel" Margin="0,0,8,6"
+                                            Style="{StaticResource PrimaryButton}" Click="BtnExportAct_Click"/>
+                                    <Button x:Name="BtnDeleteOrder" Content="Видалити наряд" Margin="0,0,8,6"
+                                            Style="{StaticResource DangerButton}" Click="BtnDeleteOrder_Click"/>
+                                </WrapPanel>
+
+                                <!-- Дві таблиці 50/50 -->
+                                <Grid Grid.Row="3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Виконані роботи -->
+                                    <Grid Grid.Column="0">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                <Button x:Name="BtnAddService" Content="+ Послуга"
+                                                        Style="{StaticResource PrimaryButton}"
+                                                        Padding="10,4" MinHeight="28" FontSize="12"
+                                                        Click="BtnAddService_Click"/>
+                                                <Button x:Name="BtnRemoveService" Content="Видалити" Margin="0"
+                                                        Style="{StaticResource DangerButton}"
+                                                        Padding="10,4" MinHeight="28" FontSize="12"
+                                                        Click="BtnRemoveService_Click"/>
+                                            </StackPanel>
+                                            <TextBlock Text="Виконані роботи" Style="{StaticResource SectionTitle}"
+                                                       VerticalAlignment="Center"/>
+                                        </DockPanel>
+
+                                        <Border Grid.Row="1" Style="{StaticResource GridFrame}">
+                                            <DataGrid x:Name="OrderServicesGrid" RowHeight="34" ColumnHeaderHeight="36"
+                                                      IsReadOnly="False"
+                                                      ToolTip="Нормо-години можна змінити подвійним кліком по комірці"
+                                                      CellEditEnding="OrderServicesGrid_CellEditEnding">
+                                                <DataGrid.Columns>
+                                                    <DataGridTextColumn Header="Послуга" Binding="{Binding ServiceNameSnapshot}"
+                                                                        Width="*" MinWidth="120" IsReadOnly="True"/>
+                                                    <DataGridTextColumn Header="Н-год" Binding="{Binding NormHours, StringFormat='0.0#'}"
+                                                                        Width="75" IsReadOnly="False"
+                                                                        HeaderStyle="{StaticResource NumericColumnHeader}"
+                                                                        ElementStyle="{StaticResource NumericCell}"
+                                                                        EditingElementStyle="{StaticResource GridEditTextBox}"/>
+                                                    <DataGridTextColumn Header="Ставка" Binding="{Binding HourlyRateSnapshot, StringFormat=N2}"
+                                                                        Width="85" IsReadOnly="True"
+                                                                        HeaderStyle="{StaticResource NumericColumnHeader}"
+                                                                        ElementStyle="{StaticResource NumericCell}"/>
+                                                    <DataGridTextColumn Header="Сума, грн" Binding="{Binding LineTotal, StringFormat=N2}"
+                                                                        Width="100" IsReadOnly="True"
+                                                                        HeaderStyle="{StaticResource NumericColumnHeader}">
+                                                        <DataGridTextColumn.ElementStyle>
+                                                            <Style TargetType="TextBlock" BasedOn="{StaticResource NumericCell}">
+                                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                                            </Style>
+                                                        </DataGridTextColumn.ElementStyle>
+                                                    </DataGridTextColumn>
+                                                </DataGrid.Columns>
+                                            </DataGrid>
+                                        </Border>
+
+                                        <TextBlock Grid.Row="2" Margin="0,6,0,0" HorizontalAlignment="Right"
+                                                   FontWeight="SemiBold"
+                                                   Text="{Binding LaborTotal, StringFormat='Разом за роботи: {0:N2} грн'}"/>
+                                    </Grid>
+
+                                    <!-- Використані запчастини -->
+                                    <Grid Grid.Column="2">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                <Button x:Name="BtnAddOrderPart" Content="+ Запчастина"
+                                                        Style="{StaticResource PrimaryButton}"
+                                                        Padding="10,4" MinHeight="28" FontSize="12"
+                                                        Click="BtnAddOrderPart_Click"/>
+                                                <Button x:Name="BtnRemoveOrderPart" Content="Видалити" Margin="0"
+                                                        Style="{StaticResource DangerButton}"
+                                                        Padding="10,4" MinHeight="28" FontSize="12"
+                                                        Click="BtnRemoveOrderPart_Click"/>
+                                            </StackPanel>
+                                            <TextBlock Text="Використані запчастини" Style="{StaticResource SectionTitle}"
+                                                       VerticalAlignment="Center"/>
+                                        </DockPanel>
+
+                                        <Border Grid.Row="1" Style="{StaticResource GridFrame}">
+                                            <DataGrid x:Name="OrderPartsGrid" RowHeight="34" ColumnHeaderHeight="36"
+                                                      IsReadOnly="False"
+                                                      ToolTip="Кількість можна змінити подвійним кліком по комірці"
+                                                      CellEditEnding="OrderPartsGrid_CellEditEnding">
+                                                <DataGrid.Columns>
+                                                    <DataGridTextColumn Header="Запчастина" Binding="{Binding PartNameSnapshot}"
+                                                                        Width="*" MinWidth="120" IsReadOnly="True"/>
+                                                    <DataGridTextColumn Header="Артикул" Binding="{Binding SkuSnapshot}"
+                                                                        Width="100" IsReadOnly="True"/>
+                                                    <DataGridTextColumn Header="К-сть" Binding="{Binding Quantity}"
+                                                                        Width="60" IsReadOnly="False"
+                                                                        HeaderStyle="{StaticResource NumericColumnHeader}"
+                                                                        ElementStyle="{StaticResource NumericCell}"
+                                                                        EditingElementStyle="{StaticResource GridEditTextBox}"/>
+                                                    <DataGridTextColumn Header="Ціна" Binding="{Binding UnitPriceSnapshot, StringFormat=N2}"
+                                                                        Width="85" IsReadOnly="True"
+                                                                        HeaderStyle="{StaticResource NumericColumnHeader}"
+                                                                        ElementStyle="{StaticResource NumericCell}"/>
+                                                    <DataGridTextColumn Header="Сума, грн" Binding="{Binding LineTotal, StringFormat=N2}"
+                                                                        Width="100" IsReadOnly="True"
+                                                                        HeaderStyle="{StaticResource NumericColumnHeader}">
+                                                        <DataGridTextColumn.ElementStyle>
+                                                            <Style TargetType="TextBlock" BasedOn="{StaticResource NumericCell}">
+                                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                                            </Style>
+                                                        </DataGridTextColumn.ElementStyle>
+                                                    </DataGridTextColumn>
+                                                </DataGrid.Columns>
+                                            </DataGrid>
+                                        </Border>
+
+                                        <TextBlock Grid.Row="2" Margin="0,6,0,0" HorizontalAlignment="Right"
+                                                   FontWeight="SemiBold"
+                                                   Text="{Binding PartsTotal, StringFormat='Разом за запчастини: {0:N2} грн'}"/>
+                                    </Grid>
+                                </Grid>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- ============================================================= -->
+                <!--  2. СКЛАД ЗАПЧАСТИН                                            -->
+                <!-- ============================================================= -->
+                <Grid x:Name="PageParts" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Банер-сповіщення -->
+                    <Border x:Name="PartsBanner" Grid.Row="0" Margin="0,0,0,12" Padding="16,12"
+                            CornerRadius="8" BorderThickness="1"
+                            Background="#FEF3C7" BorderBrush="#FCD34D" Visibility="Collapsed">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Left" Text="⚠" FontSize="22" Margin="0,0,12,0"
+                                       VerticalAlignment="Center" Foreground="#92400E"/>
+                            <TextBlock x:Name="PartsBannerText" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       FontWeight="SemiBold" Foreground="#92400E"/>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Grid.Row="1" Style="{StaticResource Card}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <DockPanel Grid.Row="0" Margin="0,0,0,12" LastChildFill="False">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Content="+ Додати" Style="{StaticResource PrimaryButton}" Click="BtnAddPart_Click"/>
+                                    <Button Content="Редагувати" Style="{StaticResource SecondaryButton}" Click="BtnEditPart_Click"/>
+                                    <Button Content="+ Оприбуткувати" Style="{StaticResource SuccessButton}" Click="BtnRestockPart_Click"/>
+                                    <Button Content="Видалити" Margin="0" Style="{StaticResource DangerButton}" Click="BtnDeletePart_Click"/>
+                                </StackPanel>
+                                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                                    <ToggleButton x:Name="DeficitOnlyToggle" Content="⚠ Лише дефіцит"
+                                                  Style="{StaticResource FilterToggle}"
+                                                  Checked="DeficitOnlyToggle_Changed" Unchecked="DeficitOnlyToggle_Changed"/>
+                                    <TextBox x:Name="PartsSearchBox" Width="250"
+                                             Tag="🔍  Пошук: артикул, назва, категорія…"
+                                             TextChanged="PartsSearchBox_TextChanged"/>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <Border Grid.Row="1" Style="{StaticResource GridFrame}">
+                                <DataGrid x:Name="PartsGrid" MouseDoubleClick="EditableGrid_MouseDoubleClick">
+                                    <DataGrid.RowStyle>
+                                        <Style TargetType="DataGridRow" BasedOn="{StaticResource ModernDataGridRow}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding StockState}" Value="OutOfStock">
+                                                    <Setter Property="Background" Value="#FEE2E2"/>
+                                                    <Setter Property="Foreground" Value="#991B1B"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding StockState}" Value="LowStock">
+                                                    <Setter Property="Background" Value="#FEF3C7"/>
+                                                    <Setter Property="Foreground" Value="#92400E"/>
+                                                </DataTrigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter Property="Background" Value="#FED7AA"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </DataGrid.RowStyle>
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Артикул" Binding="{Binding Sku}" Width="140"
+                                                            ElementStyle="{StaticResource BoldCell}"/>
+                                        <DataGridTextColumn Header="Назва" Binding="{Binding Name}" Width="2*" MinWidth="180"/>
+                                        <DataGridTextColumn Header="Категорія" Binding="{Binding Category}" Width="1.2*" MinWidth="130"/>
+                                        <DataGridTextColumn Header="Ціна, грн" Binding="{Binding UnitPrice, StringFormat=N2}" Width="110"
+                                                            HeaderStyle="{StaticResource NumericColumnHeader}"
+                                                            ElementStyle="{StaticResource NumericCell}"/>
+                                        <DataGridTextColumn Header="Залишок" Binding="{Binding StockQuantity}" Width="90"
+                                                            HeaderStyle="{StaticResource NumericColumnHeader}">
+                                            <DataGridTextColumn.ElementStyle>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource NumericCell}">
+                                                    <Setter Property="FontWeight" Value="Bold"/>
+                                                </Style>
+                                            </DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
+                                        <DataGridTextColumn Header="Мін. рівень" Binding="{Binding MinStockLevel}" Width="100"
+                                                            HeaderStyle="{StaticResource NumericColumnHeader}"
+                                                            ElementStyle="{StaticResource NumericCell}"/>
+                                        <DataGridTextColumn Header="Статус" Binding="{Binding StockStatusText}" Width="1.1*" MinWidth="150"
+                                                            ElementStyle="{StaticResource BoldCell}"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- ============================================================= -->
+                <!--  3. КЛІЄНТИ ТА АВТО (Master-Detail)                            -->
+                <!-- ============================================================= -->
+                <Grid x:Name="PageClients" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1*"/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition Width="1.25*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Клієнти -->
+                    <Border Grid.Column="0" Style="{StaticResource Card}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="Клієнти" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
+                            <TextBox Grid.Row="1" x:Name="ClientsSearchBox" Margin="0,0,0,10"
+                                     Tag="🔍  Пошук: ПІБ, телефон, email…"
+                                     TextChanged="ClientsSearchBox_TextChanged"/>
+
+                            <Border Grid.Row="2" Style="{StaticResource GridFrame}">
+                                <DataGrid x:Name="ClientsGrid" SelectionChanged="ClientsGrid_SelectionChanged"
+                                          MouseDoubleClick="EditableGrid_MouseDoubleClick">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="ПІБ" Binding="{Binding FullName}" Width="1.5*" MinWidth="150"
+                                                            ElementStyle="{StaticResource BoldCell}"/>
+                                        <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="135"/>
+                                        <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="1.2*" MinWidth="120"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Border>
+
+                            <TextBlock Grid.Row="3" x:Name="ClientNotesText" Margin="0,8,0,0" TextWrapping="Wrap"
+                                       Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" MinHeight="18"/>
+
+                            <WrapPanel Grid.Row="4" Margin="0,10,0,0">
+                                <Button Content="+ Додати" Style="{StaticResource PrimaryButton}" Click="BtnAddClient_Click"/>
+                                <Button Content="Редагувати" Style="{StaticResource SecondaryButton}" Click="BtnEditClient_Click"/>
+                                <Button Content="Видалити" Margin="0" Style="{StaticResource DangerButton}" Click="BtnDeleteClient_Click"/>
+                            </WrapPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Автомобілі обраного клієнта -->
+                    <Border Grid.Column="2" Style="{StaticResource Card}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" x:Name="VehiclesTitleText" Style="{StaticResource SectionTitle}"
+                                       Text="Автомобілі" Margin="0,0,0,10" TextTrimming="CharacterEllipsis" MinHeight="34"/>
+
+                            <Border Grid.Row="1" Style="{StaticResource GridFrame}">
+                                <DataGrid x:Name="VehiclesGrid" MouseDoubleClick="EditableGrid_MouseDoubleClick">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Марка" Binding="{Binding Brand}" Width="1*" MinWidth="90"
+                                                            ElementStyle="{StaticResource BoldCell}"/>
+                                        <DataGridTextColumn Header="Модель" Binding="{Binding Model}" Width="1*" MinWidth="90"/>
+                                        <DataGridTextColumn Header="Рік" Binding="{Binding Year}" Width="70"
+                                                            HeaderStyle="{StaticResource NumericColumnHeader}"
+                                                            ElementStyle="{StaticResource NumericCell}"/>
+                                        <DataGridTextColumn Header="Держномер" Binding="{Binding LicensePlate}" Width="120"/>
+                                        <DataGridTextColumn Header="VIN-код" Binding="{Binding VinCode}" Width="1.4*" MinWidth="150"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Border>
+
+                            <WrapPanel Grid.Row="2" Margin="0,10,0,0">
+                                <Button x:Name="BtnAddVehicle" Content="+ Додати авто" Style="{StaticResource PrimaryButton}"
+                                        Click="BtnAddVehicle_Click"/>
+                                <Button Content="Редагувати" Style="{StaticResource SecondaryButton}" Click="BtnEditVehicle_Click"/>
+                                <Button Content="Видалити" Margin="0" Style="{StaticResource DangerButton}" Click="BtnDeleteVehicle_Click"/>
+                            </WrapPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- ============================================================= -->
+                <!--  4. МАЙСТРИ ТА ПОСЛУГИ                                         -->
+                <!-- ============================================================= -->
+                <Grid x:Name="PageStaff" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.3*"/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition Width="1*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Майстри -->
+                    <Border Grid.Column="0" Style="{StaticResource Card}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="Майстри (ставка нормо-години)" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
+
+                            <Border Grid.Row="1" Style="{StaticResource GridFrame}">
+                                <DataGrid x:Name="MechanicsGrid" MouseDoubleClick="EditableGrid_MouseDoubleClick">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="ПІБ" Binding="{Binding FullName}" Width="1.4*" MinWidth="150"
+                                                            ElementStyle="{StaticResource BoldCell}"/>
+                                        <DataGridTextColumn Header="Спеціалізація" Binding="{Binding Specialization}" Width="1.4*" MinWidth="140"/>
+                                        <DataGridTextColumn Header="Ставка, грн/год" Binding="{Binding HourlyRate, StringFormat=N2}" Width="125"
+                                                            HeaderStyle="{StaticResource NumericColumnHeader}"
+                                                            ElementStyle="{StaticResource NumericCell}"/>
+                                        <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="135"/>
+                                        <DataGridTextColumn Header="Статус" Binding="{Binding StatusText}" Width="100"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Border>
+
+                            <WrapPanel Grid.Row="2" Margin="0,10,0,0">
+                                <Button Content="+ Додати" Style="{StaticResource PrimaryButton}" Click="BtnAddMechanic_Click"/>
+                                <Button Content="Редагувати" Style="{StaticResource SecondaryButton}" Click="BtnEditMechanic_Click"/>
+                                <Button Content="Видалити" Margin="0" Style="{StaticResource DangerButton}" Click="BtnDeleteMechanic_Click"/>
+                            </WrapPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Послуги -->
+                    <Border Grid.Column="2" Style="{StaticResource Card}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="Довідник послуг (нормо-години)" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
+
+                            <Border Grid.Row="1" Style="{StaticResource GridFrame}">
+                                <DataGrid x:Name="ServicesCatalogGrid" MouseDoubleClick="EditableGrid_MouseDoubleClick">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Послуга" Binding="{Binding Name}" Width="2*" MinWidth="170"
+                                                            ElementStyle="{StaticResource BoldCell}"/>
+                                        <DataGridTextColumn Header="Категорія" Binding="{Binding Category}" Width="1.2*" MinWidth="120"/>
+                                        <DataGridTextColumn Header="Н-год" Binding="{Binding DefaultNormHours, StringFormat='0.0#'}" Width="75"
+                                                            HeaderStyle="{StaticResource NumericColumnHeader}"
+                                                            ElementStyle="{StaticResource NumericCell}"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Border>
+
+                            <WrapPanel Grid.Row="2" Margin="0,10,0,0">
+                                <Button Content="+ Додати" Style="{StaticResource PrimaryButton}" Click="BtnAddCatalogService_Click"/>
+                                <Button Content="Редагувати" Style="{StaticResource SecondaryButton}" Click="BtnEditCatalogService_Click"/>
+                                <Button Content="Видалити" Margin="0" Style="{StaticResource DangerButton}" Click="BtnDeleteCatalogService_Click"/>
+                            </WrapPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- ============================================================= -->
+                <!--  5. СПОВІЩЕННЯ СКЛАДУ                                          -->
+                <!-- ============================================================= -->
+                <Grid x:Name="PageAlerts" Visibility="Collapsed">
+                    <Border Style="{StaticResource Card}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                                <Button DockPanel.Dock="Right" Content="+ Оприбуткувати" Margin="0"
+                                        Style="{StaticResource SuccessButton}" Click="BtnRestockAlert_Click"/>
+                                <StackPanel>
+                                    <TextBlock Text="Позиції зі складу, де залишок ≤ мінімального рівня" Style="{StaticResource SectionTitle}"/>
+                                    <TextBlock Text="Червоним позначено деталі, яких немає в наявності; жовтим — критичний залишок"
+                                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <Border Grid.Row="1" Style="{StaticResource GridFrame}">
+                                <Grid>
+                                    <DataGrid x:Name="AlertsGrid" MouseDoubleClick="EditableGrid_MouseDoubleClick">
+                                        <DataGrid.RowStyle>
+                                            <Style TargetType="DataGridRow" BasedOn="{StaticResource ModernDataGridRow}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding StockState}" Value="OutOfStock">
+                                                        <Setter Property="Background" Value="#FEE2E2"/>
+                                                        <Setter Property="Foreground" Value="#991B1B"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding StockState}" Value="LowStock">
+                                                        <Setter Property="Background" Value="#FEF3C7"/>
+                                                        <Setter Property="Foreground" Value="#92400E"/>
+                                                    </DataTrigger>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter Property="Background" Value="#FED7AA"/>
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </DataGrid.RowStyle>
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Артикул" Binding="{Binding Sku}" Width="140"
+                                                                ElementStyle="{StaticResource BoldCell}"/>
+                                            <DataGridTextColumn Header="Назва" Binding="{Binding Name}" Width="2*" MinWidth="180"/>
+                                            <DataGridTextColumn Header="Категорія" Binding="{Binding Category}" Width="1.2*" MinWidth="130"/>
+                                            <DataGridTextColumn Header="Ціна, грн" Binding="{Binding UnitPrice, StringFormat=N2}" Width="110"
+                                                                HeaderStyle="{StaticResource NumericColumnHeader}"
+                                                                ElementStyle="{StaticResource NumericCell}"/>
+                                            <DataGridTextColumn Header="Залишок" Binding="{Binding StockQuantity}" Width="90"
+                                                                HeaderStyle="{StaticResource NumericColumnHeader}">
+                                                <DataGridTextColumn.ElementStyle>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource NumericCell}">
+                                                        <Setter Property="FontWeight" Value="Bold"/>
+                                                    </Style>
+                                                </DataGridTextColumn.ElementStyle>
+                                            </DataGridTextColumn>
+                                            <DataGridTextColumn Header="Мін. рівень" Binding="{Binding MinStockLevel}" Width="100"
+                                                                HeaderStyle="{StaticResource NumericColumnHeader}"
+                                                                ElementStyle="{StaticResource NumericCell}"/>
+                                            <DataGridTextColumn Header="Статус" Binding="{Binding StockStatusText}" Width="1.1*" MinWidth="150"
+                                                                ElementStyle="{StaticResource BoldCell}"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+
+                                    <TextBlock x:Name="AlertsEmptyText" Visibility="Collapsed"
+                                               Text="Дефіциту немає — усі позиції складу в нормі ✔"
+                                               Foreground="{StaticResource SuccessBrush}" FontSize="15" FontWeight="SemiBold"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+            </Grid>
+        </Grid>
+
+        <!-- ===================================================================== -->
+        <!--  НИЖНІЙ ПІДВАЛ (FOOTER)                                               -->
+        <!-- ===================================================================== -->
+        <Border Grid.Row="1" Grid.ColumnSpan="2"
+                Background="{StaticResource SidebarBrush}"
+                BorderBrush="#27272A" BorderThickness="0,1,0,0"
+                Padding="24,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0"
+                           Text="© 2026 AutoService ERP — автоматизована система управління СТО та складом автозапчастин"
+                           Foreground="#A1A1AA" FontSize="11.5"
+                           VerticalAlignment="Center" Margin="0,0,16,0"
+                           TextWrapping="Wrap"/>
+
+                <TextBlock Grid.Column="1"
+                           Text="Курсова робота · Мусієнко Кирил, група 731, ВСП Конотопський індустріально-педагогічний фаховий коледж СумДУ"
+                           Foreground="#A1A1AA" FontSize="11.5"
+                           HorizontalAlignment="Right" VerticalAlignment="Center"
+                           TextWrapping="Wrap"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

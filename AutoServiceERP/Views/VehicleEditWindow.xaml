@@ -1,0 +1,67 @@
+<Window x:Class="AutoServiceERP.Views.VehicleEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource DialogWindow}"
+        Title="Автомобіль"
+        Width="500"
+        FocusManager.FocusedElement="{Binding ElementName=BrandBox}">
+
+    <Border Padding="24,20,24,20">
+        <StackPanel>
+            <TextBlock x:Name="HeaderText" Style="{StaticResource PageTitle}" FontSize="20" Text="Новий автомобіль"/>
+            <TextBlock x:Name="SubHeaderText" Style="{StaticResource PageSubtitle}"
+                       Text="Вкажіть власника та дані автомобіля"/>
+
+            <TextBlock Text="Власник *" Style="{StaticResource FormLabel}"/>
+            <!-- Текст елемента береться з Client.ToString() (= FullName) -->
+            <ComboBox x:Name="ClientBox" SelectedValuePath="Id"/>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Марка *" Style="{StaticResource FormLabel}"/>
+                    <TextBox x:Name="BrandBox" Tag="Toyota" MaxLength="40"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Модель *" Style="{StaticResource FormLabel}"/>
+                    <TextBox x:Name="ModelBox" Tag="Camry" MaxLength="40"/>
+                </StackPanel>
+            </Grid>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="140"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Рік випуску *" Style="{StaticResource FormLabel}"/>
+                    <TextBox x:Name="YearBox" Tag="2018" MaxLength="4"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Державний номер *" Style="{StaticResource FormLabel}"/>
+                    <TextBox x:Name="PlateBox" Tag="АА 1234 ВК" MaxLength="15"/>
+                </StackPanel>
+            </Grid>
+
+            <TextBlock Text="VIN-код (17 символів)" Style="{StaticResource FormLabel}"/>
+            <TextBox x:Name="VinBox" Tag="Необов'язково" MaxLength="17" CharacterCasing="Upper"/>
+
+            <TextBlock x:Name="ErrorText" Margin="0,14,0,0" TextWrapping="Wrap"
+                       Foreground="{StaticResource DangerBrush}" FontWeight="SemiBold"
+                       Visibility="Collapsed"/>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                <Button Content="Скасувати" IsCancel="True" Style="{StaticResource SecondaryButton}"/>
+                <Button Content="Зберегти" IsDefault="True" Margin="0" Style="{StaticResource PrimaryButton}"
+                        MinWidth="110" Click="BtnSave_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

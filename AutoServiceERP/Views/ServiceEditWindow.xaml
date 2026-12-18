@@ -1,0 +1,50 @@
+<Window x:Class="AutoServiceERP.Views.ServiceEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource DialogWindow}"
+        Title="Послуга"
+        Width="480"
+        FocusManager.FocusedElement="{Binding ElementName=NameBox}">
+
+    <Border Padding="24,20,24,20">
+        <StackPanel>
+            <TextBlock x:Name="HeaderText" Style="{StaticResource PageTitle}" FontSize="20" Text="Нова послуга"/>
+            <TextBlock x:Name="SubHeaderText" Style="{StaticResource PageSubtitle}"
+                       Text="Вид робіт та норматив часу в нормо-годинах"/>
+
+            <TextBlock Text="Назва послуги *" Style="{StaticResource FormLabel}"/>
+            <TextBox x:Name="NameBox" Tag="Заміна гальмівних колодок (одна вісь)" MaxLength="150"/>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="150"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Категорія" Style="{StaticResource FormLabel}"/>
+                    <TextBox x:Name="CategoryBox" Tag="Ходова частина, Двигун…" MaxLength="60"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Норма, н-год *" Style="{StaticResource FormLabel}"/>
+                    <TextBox x:Name="HoursBox" Tag="1,0"/>
+                </StackPanel>
+            </Grid>
+
+            <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" FontSize="12"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       Text="Норма підставляється у новий наряд за замовчуванням; її можна змінити в самому наряді. Вартість = нормо-години × ставка майстра."/>
+
+            <TextBlock x:Name="ErrorText" Margin="0,14,0,0" TextWrapping="Wrap"
+                       Foreground="{StaticResource DangerBrush}" FontWeight="SemiBold"
+                       Visibility="Collapsed"/>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                <Button Content="Скасувати" IsCancel="True" Style="{StaticResource SecondaryButton}"/>
+                <Button Content="Зберегти" IsDefault="True" Margin="0" Style="{StaticResource PrimaryButton}"
+                        MinWidth="110" Click="BtnSave_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

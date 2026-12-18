@@ -1,0 +1,54 @@
+﻿<Window x:Class="AutoServiceERP.Views.NewWorkOrderWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource DialogWindow}"
+        Title="Нове замовлення-наряд"
+        Width="540"
+        FocusManager.FocusedElement="{Binding ElementName=VehicleSearchBox}">
+
+    <Border Padding="24,20,24,20">
+        <StackPanel>
+            <TextBlock Style="{StaticResource PageTitle}" FontSize="20" Text="Нове замовлення-наряд"/>
+            <TextBlock Style="{StaticResource PageSubtitle}"
+                       Text="Номер документа формується автоматично у форматі ЗН-РРРР-NNNN"/>
+
+            <TextBlock Text="Швидкий пошук автомобіля (держномер, марка, власник)" Style="{StaticResource FormLabel}"/>
+            <TextBox x:Name="VehicleSearchBox" Tag="Почніть вводити номер або прізвище клієнта…"
+                     TextChanged="VehicleSearchBox_TextChanged"/>
+
+            <TextBlock Text="Автомобіль та власник *" Style="{StaticResource FormLabel}"/>
+            <!-- Текст елемента береться з Vehicle.ToString() (= CarWithOwner) -->
+            <ComboBox x:Name="VehicleBox" SelectedValuePath="Id"/>
+
+            <TextBlock Text="Відповідальний майстер *" Style="{StaticResource FormLabel}"/>
+            <!-- Текст елемента береться з Mechanic.ToString() (= DisplayName) -->
+            <ComboBox x:Name="MechanicBox" SelectedValuePath="Id"
+                      SelectionChanged="MechanicBox_SelectionChanged"/>
+
+            <Border x:Name="RatePreviewBorder" Margin="0,10,0,0" Padding="12,8" CornerRadius="6"
+                    Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" Visibility="Collapsed">
+                <TextBlock x:Name="RatePreviewText" FontWeight="SemiBold" Foreground="#92400E" FontSize="12.5"/>
+            </Border>
+
+            <TextBlock Text="Скарга клієнта / причина звернення" Style="{StaticResource FormLabel}"/>
+            <TextBox x:Name="ComplaintBox"
+                     Tag="Наприклад: сторонній стукіт у передній підвісці, планове ТО…"
+                     MaxLength="500"
+                     Height="86"
+                     Padding="10,8"
+                     VerticalContentAlignment="Top"
+                     TextWrapping="Wrap"
+                     AcceptsReturn="True"/>
+
+            <TextBlock x:Name="ErrorText" Margin="0,14,0,0" TextWrapping="Wrap"
+                       Foreground="{StaticResource DangerBrush}" FontWeight="SemiBold"
+                       Visibility="Collapsed"/>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                <Button Content="Скасувати" IsCancel="True" Style="{StaticResource SecondaryButton}"/>
+                <Button Content="Створити наряд" IsDefault="True" Margin="0" Style="{StaticResource PrimaryButton}"
+                        MinWidth="135" Click="BtnCreate_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

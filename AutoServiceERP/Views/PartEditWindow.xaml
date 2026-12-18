@@ -1,0 +1,74 @@
+<Window x:Class="AutoServiceERP.Views.PartEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource DialogWindow}"
+        Title="Запчастина"
+        Width="520"
+        FocusManager.FocusedElement="{Binding ElementName=SkuBox}">
+
+    <Border Padding="24,20,24,20">
+        <StackPanel>
+            <TextBlock x:Name="HeaderText" Style="{StaticResource PageTitle}" FontSize="20" Text="Нова запчастина"/>
+            <TextBlock x:Name="SubHeaderText" Style="{StaticResource PageSubtitle}"
+                       Text="Картка товару на складі"/>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="180"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Артикул *" Style="{StaticResource FormLabel}"/>
+                    <TextBox x:Name="SkuBox" Tag="OIL-5W30-4L" MaxLength="30" CharacterCasing="Upper"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Категорія" Style="{StaticResource FormLabel}"/>
+                    <TextBox x:Name="CategoryBox" Tag="Фільтри, Підвіска, Мастила…" MaxLength="60"/>
+                </StackPanel>
+            </Grid>
+
+            <TextBlock Text="Назва *" Style="{StaticResource FormLabel}"/>
+            <TextBox x:Name="NameBox" Tag="Моторна олива 5W-30 (4 л)" MaxLength="120"/>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Ціна, грн *" Style="{StaticResource FormLabel}"/>
+                    <TextBox x:Name="PriceBox" Tag="0,00" TextChanged="StockFields_TextChanged"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Залишок, шт. *" Style="{StaticResource FormLabel}"/>
+                    <TextBox x:Name="StockBox" Tag="0" MaxLength="7" TextChanged="StockFields_TextChanged"/>
+                </StackPanel>
+                <StackPanel Grid.Column="4">
+                    <TextBlock Text="Мін. рівень, шт. *" Style="{StaticResource FormLabel}"/>
+                    <TextBox x:Name="MinBox" Tag="0" MaxLength="7" TextChanged="StockFields_TextChanged"/>
+                </StackPanel>
+            </Grid>
+
+            <Border x:Name="StatusPreview" Margin="0,14,0,0" Padding="12,8" CornerRadius="6"
+                    Background="#DCFCE7" Visibility="Collapsed">
+                <TextBlock x:Name="StatusPreviewText" FontWeight="SemiBold" Foreground="#166534"/>
+            </Border>
+
+            <TextBlock x:Name="ErrorText" Margin="0,14,0,0" TextWrapping="Wrap"
+                       Foreground="{StaticResource DangerBrush}" FontWeight="SemiBold"
+                       Visibility="Collapsed"/>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                <Button Content="Скасувати" IsCancel="True" Style="{StaticResource SecondaryButton}"/>
+                <Button Content="Зберегти" IsDefault="True" Margin="0" Style="{StaticResource PrimaryButton}"
+                        MinWidth="110" Click="BtnSave_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>
